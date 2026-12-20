@@ -1,0 +1,64 @@
+/*
+ * Copyright (c) Facebook, Inc. and its affiliates.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "velox/functions/sparksql/Exists.h"
+
+#include "velox/functions/lib/MatchFunction.h"
+
+namespace facebook::velox::functions::sparksql {
+
+std::vector<std::shared_ptr<exec::FunctionSignature>> existsSignatures() {
+  return {
+      exec::FunctionSignatureBuilder()
+          .typeVariable("T")
+          .returnType("boolean")
+          .argumentType("array(T)")
+          .argumentType("function(T, boolean)")
+          .build(),
+      exec::FunctionSignatureBuilder()
+          .typeVariable("T")
+          .returnType("boolean")
+          .argumentType("array(T)")
+          .argumentType("function(T, boolean)")
+          .constantArgumentType("boolean")
+          .build(),
+  };
+}
+
+std::shared_ptr<exec::VectorFunction> makeExists(
+    const std::string& name,
+    const std::vector<exec::VectorFunctionArg>& inputArgs,
+    const core::QueryConfig& /*config*/) {
+  VELOX_CHECK(
+      inputArgs.size() == 2 || inputArgs.size() == 3,
+      "Invalid number of arguments {}, expected 2 or 3",
+      inputArgs.size());
+  bool threeValuedLogic = true;
+  if (inputArgs.size() == 3) {
+    // Velox checks that the argument is constant before calling the factory.
+    const auto& flag = inputArgs[2].constantValue;
+    VELOX_USER_CHECK(
+        !flag->isNullAt(0), "{}: the third argument must not be NULL", name);
+    threeValuedLogic = flag->as<ConstantVector<bool>>()->valueAt(0);
+  }
+  // Same semantics as Presto any_match, apart from the optional two-valued
+  // logic.
+  return std::make_shared<ArrayMatchFunction<
+      /*initialValue=*/false,
+      /*earlyReturn=*/true>>(threeValuedLogic);
+}
+
+} // namespace facebook::velox::functions::sparksql
