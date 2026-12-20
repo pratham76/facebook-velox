@@ -24,6 +24,13 @@ using namespace facebook::velox::test;
 
 class ExistsTest : public SparkFunctionBaseTest {
  protected:
+  // The expression parser reads 'exists' as the SQL EXISTS keyword, so the
+  // tests call the function through a prefixed name.
+  static void SetUpTestCase() {
+    SparkFunctionBaseTest::SetUpTestCase();
+    sparksql::registerFunctions("spark_");
+  }
+
   void testExists(
       const std::string& expression,
       const RowVectorPtr& input,
@@ -39,9 +46,11 @@ class ExistsTest : public SparkFunctionBaseTest {
       const RowVectorPtr& input,
       const std::vector<std::optional<bool>>& threeValued,
       const std::vector<std::optional<bool>>& twoValued) {
-    testExists(fmt::format("exists(c0, {})", lambda), input, threeValued);
-    testExists(fmt::format("exists(c0, {}, true)", lambda), input, threeValued);
-    testExists(fmt::format("exists(c0, {}, false)", lambda), input, twoValued);
+    testExists(fmt::format("spark_exists(c0, {})", lambda), input, threeValued);
+    testExists(
+        fmt::format("spark_exists(c0, {}, true)", lambda), input, threeValued);
+    testExists(
+        fmt::format("spark_exists(c0, {}, false)", lambda), input, twoValued);
   }
 };
 
@@ -113,7 +122,7 @@ TEST_F(ExistsTest, errors) {
   })});
   for (const auto& flag : {"", ", true", ", false"}) {
     VELOX_ASSERT_THROW(
-        evaluate(fmt::format("exists(c0, {}{})", lambda, flag), failing),
+        evaluate(fmt::format("spark_exists(c0, {}{})", lambda, flag), failing),
         "by zero");
   }
 }
@@ -125,7 +134,7 @@ TEST_F(ExistsTest, invalidFlag) {
   });
 
   VELOX_ASSERT_THROW(
-      evaluate("exists(c0, x -> greaterthan(x, 1), c1)", input),
+      evaluate("spark_exists(c0, x -> greaterthan(x, 1), c1)", input),
       "Argument must be constant");
 }
 
