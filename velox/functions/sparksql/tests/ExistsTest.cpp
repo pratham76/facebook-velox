@@ -136,6 +136,19 @@ TEST_F(ExistsTest, invalidFlag) {
   VELOX_ASSERT_THROW(
       evaluate("spark_exists(c0, x -> greaterthan(x, 1), c1)", input),
       "Argument must be constant");
+
+  // A NULL flag fails only when the function is evaluated.
+  const auto nullFlag =
+      "spark_exists(c0, x -> greaterthan(x, 1), cast(null as boolean))";
+  VELOX_ASSERT_THROW(
+      evaluate(nullFlag, input),
+      "spark_exists: the third argument must not be NULL");
+  assertEqualVectors(
+      makeNullConstant(TypeKind::BOOLEAN, 1),
+      evaluate(fmt::format("try({})", nullFlag), input));
+  assertEqualVectors(
+      makeFlatVector<bool>({false}),
+      evaluate(fmt::format("if(c1, {}, false)", nullFlag), input));
 }
 
 } // namespace

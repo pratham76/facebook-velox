@@ -50,8 +50,15 @@ std::shared_ptr<exec::VectorFunction> makeExists(
   if (inputArgs.size() == 3) {
     // Velox checks that the argument is constant before calling the factory.
     const auto& flag = inputArgs[2].constantValue;
-    VELOX_USER_CHECK(
-        !flag->isNullAt(0), "{}: the third argument must not be NULL", name);
+    // Report a NULL flag only if the function is evaluated, so that TRY and
+    // unused conditional branches behave as for other errors.
+    try {
+      VELOX_USER_CHECK(
+          !flag->isNullAt(0), "{}: the third argument must not be NULL", name);
+    } catch (...) {
+      return std::make_shared<exec::AlwaysFailingVectorFunction>(
+          std::current_exception());
+    }
     threeValuedLogic = flag->as<ConstantVector<bool>>()->valueAt(0);
   }
   // Same semantics as Presto any_match, apart from the optional two-valued

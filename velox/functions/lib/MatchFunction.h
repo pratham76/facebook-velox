@@ -33,8 +33,9 @@ class MatchFunction : public exec::VectorFunction {
  public:
   /// @param threeValuedLogic When true (the default), the result is NULL if
   /// the predicate returns NULL for some elements and the result is not
-  /// decided by the other elements. When false, such NULLs are treated as
-  /// false, as in Spark's legacy two-valued logic for exists().
+  /// decided by the other elements. When false, NULL predicate results are
+  /// ignored and the result is 'initialValue' unless another element decides
+  /// it. For any_match this is Spark's legacy two-valued logic for exists().
   explicit MatchFunction(bool threeValuedLogic = true)
       : threeValuedLogic_(threeValuedLogic) {}
 
