@@ -123,7 +123,7 @@ TEST_F(ExistsTest, errors) {
   for (const auto& flag : {"", ", true", ", false"}) {
     VELOX_ASSERT_THROW(
         evaluate(fmt::format("spark_exists(c0, {}{})", lambda, flag), failing),
-        "by zero");
+        "division by zero");
   }
 }
 

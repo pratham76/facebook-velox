@@ -42,10 +42,8 @@ std::shared_ptr<exec::VectorFunction> makeExists(
     const std::string& name,
     const std::vector<exec::VectorFunctionArg>& inputArgs,
     const core::QueryConfig& /*config*/) {
-  VELOX_CHECK(
-      inputArgs.size() == 2 || inputArgs.size() == 3,
-      "Invalid number of arguments {}, expected 2 or 3",
-      inputArgs.size());
+  VELOX_CHECK_GE(inputArgs.size(), 2);
+  VELOX_CHECK_LE(inputArgs.size(), 3);
   bool threeValuedLogic = true;
   if (inputArgs.size() == 3) {
     // Velox checks that the argument is constant before calling the factory.

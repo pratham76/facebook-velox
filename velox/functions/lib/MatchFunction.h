@@ -27,7 +27,18 @@ namespace facebook::velox::functions {
 /// Base class for all_match, any_match and none_match style functions over the
 /// elements of an array, or the keys or values of a map.
 ///
+/// For each row, the lambda is evaluated on every element. If a predicate
+/// result equals 'earlyReturn', the result is !initialValue. Otherwise, an
+/// error in an element is raised, or the result is NULL if some predicate
+/// result was NULL (see 'threeValuedLogic'), or else 'initialValue'.
+///
+/// all_match uses initialValue = true and earlyReturn = false, any_match uses
+/// false and true, and none_match uses true and true.
+///
 /// @tparam TContainer Either ArrayVector or MapVector.
+/// @tparam initialValue The result when no predicate result equals
+/// 'earlyReturn'.
+/// @tparam earlyReturn The predicate result that decides the result.
 template <typename TContainer, bool initialValue, bool earlyReturn>
 class MatchFunction : public exec::VectorFunction {
  public:
@@ -40,11 +51,15 @@ class MatchFunction : public exec::VectorFunction {
       : threeValuedLogic_(threeValuedLogic) {}
 
  protected:
+  /// Returns 'input' as a flat container for 'rows'. 'decodedInput' holds the
+  /// decoded 'input'.
   virtual std::shared_ptr<TContainer> flattenContainer(
       const SelectivityVector& rows,
       const VectorPtr& input,
       DecodedVector& decodedInput) const = 0;
 
+  /// Returns the vector the lambda is evaluated on: the elements of an array,
+  /// or the keys or values of a map.
   virtual const VectorPtr& lambdaArgument(
       const std::shared_ptr<TContainer>& flatContainer) const = 0;
 
@@ -117,6 +132,9 @@ class MatchFunction : public exec::VectorFunction {
     }
   }
 
+ private:
+  /// Sets the result for 'arrayRow' from the predicate results of the
+  /// elements in [offset, offset + size).
   void applyInternal(
       FlatVector<bool>& flatResult,
       exec::EvalCtx& context,
@@ -219,10 +237,10 @@ class MatchFunction : public exec::VectorFunction {
     }
   }
 
- private:
   const bool threeValuedLogic_;
 };
 
+/// MatchFunction over the elements of an array.
 template <bool initialValue, bool earlyReturn>
 class ArrayMatchFunction
     : public MatchFunction<ArrayVector, initialValue, earlyReturn> {

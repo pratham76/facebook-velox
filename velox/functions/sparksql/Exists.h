@@ -30,6 +30,8 @@ namespace facebook::velox::functions::sparksql {
 /// returns false instead.
 std::vector<std::shared_ptr<exec::FunctionSignature>> existsSignatures();
 
+/// Creates exists for 'inputArgs', which match one of existsSignatures(). A
+/// NULL flag gives a function that fails on evaluation.
 std::shared_ptr<exec::VectorFunction> makeExists(
     const std::string& name,
     const std::vector<exec::VectorFunctionArg>& inputArgs,
