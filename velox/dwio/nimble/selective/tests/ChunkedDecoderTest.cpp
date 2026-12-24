@@ -2363,6 +2363,9 @@ folly::Singleton<BaseStatsReporter> testReporter([]() {
 
 // Copies are exported even when the reader collects no per-column stats.
 TEST_F(ChunkedDecoderTest, ensureInputRecordsCopyMetric) {
+  // The test binary uses gtest_main, which does not call folly::Init, so
+  // complete singleton registration before reading the reporter.
+  folly::SingletonVault::singleton()->registrationComplete();
   auto reporter = std::dynamic_pointer_cast<velox::test::TestReporter>(
       folly::Singleton<BaseStatsReporter>::try_get());
   ASSERT_NE(reporter, nullptr);

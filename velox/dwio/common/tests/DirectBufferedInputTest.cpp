@@ -1876,6 +1876,9 @@ folly::Singleton<BaseStatsReporter> testReporter([]() {
 TEST_F(DirectBufferedInputTest, zeroCopyIOBufReadsRecordMetric) {
   constexpr uint64_t kRegionSize = 10'000;
   constexpr uint64_t kGap = 40'000;
+  // The test binary uses gtest_main, which does not call folly::Init, so
+  // complete singleton registration before reading the reporter.
+  folly::SingletonVault::singleton()->registrationComplete();
   auto reporter =
       std::dynamic_pointer_cast<facebook::velox::test::TestReporter>(
           folly::Singleton<BaseStatsReporter>::try_get());
