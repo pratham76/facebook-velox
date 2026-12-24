@@ -51,15 +51,15 @@ class MatchFunction : public exec::VectorFunction {
       : threeValuedLogic_(threeValuedLogic) {}
 
  protected:
-  /// Returns 'input' as a flat container for 'rows'. 'decodedInput' holds the
-  /// decoded 'input'.
+  // Returns 'input' as a flat container for 'rows'. 'decodedInput' holds the
+  // decoded 'input'.
   virtual std::shared_ptr<TContainer> flattenContainer(
       const SelectivityVector& rows,
       const VectorPtr& input,
       DecodedVector& decodedInput) const = 0;
 
-  /// Returns the vector the lambda is evaluated on: the elements of an array,
-  /// or the keys or values of a map.
+  // Returns the vector the lambda is evaluated on: the elements of an array,
+  // or the keys or values of a map.
   virtual const VectorPtr& lambdaArgument(
       const std::shared_ptr<TContainer>& flatContainer) const = 0;
 
@@ -133,8 +133,8 @@ class MatchFunction : public exec::VectorFunction {
   }
 
  private:
-  /// Sets the result for 'arrayRow' from the predicate results of the
-  /// elements in [offset, offset + size).
+  // Sets the result for 'arrayRow' from the predicate results of the
+  // elements in [offset, offset + size).
   void applyInternal(
       FlatVector<bool>& flatResult,
       exec::EvalCtx& context,
@@ -204,7 +204,7 @@ class MatchFunction : public exec::VectorFunction {
     //
     // if (result != initialValue) -> result
     // else if hasError -> error
-    // else if hasNull -> null
+    // else if hasNull && threeValuedLogic -> null
     // else -> result
     bool result = initialValue;
     auto hasNull = false;
@@ -237,6 +237,8 @@ class MatchFunction : public exec::VectorFunction {
     }
   }
 
+  // If false, NULL predicate results are ignored instead of making the result
+  // NULL. See the constructor.
   const bool threeValuedLogic_;
 };
 

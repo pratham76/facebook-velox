@@ -261,7 +261,7 @@ Array Functions
     When it is false, Spark's legacy two-valued logic is used: if the predicate function returns
     NULL for one or more elements and false for all other elements, returns false instead of NULL.
     ``followThreeValuedLogic`` must be a constant boolean and corresponds to the Spark config
-    ``spark.sql.legacy.followThreeValuedLogicInArrayExists``. ::
+    ``spark.sql.legacy.followThreeValuedLogicInArrayExists``. Throws an error if it is NULL. ::
 
         SELECT exists(array(1, null, 3), x -> x % 2 == 0, true); -- NULL
         SELECT exists(array(1, null, 3), x -> x % 2 == 0, false); -- false

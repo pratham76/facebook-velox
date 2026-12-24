@@ -142,7 +142,7 @@ TEST_F(ExistsTest, invalidFlag) {
       "spark_exists(c0, x -> greaterthan(x, 1), cast(null as boolean))";
   VELOX_ASSERT_THROW(
       evaluate(nullFlag, input),
-      "spark_exists: the third argument must not be NULL");
+      "followThreeValuedLogic must not be NULL for spark_exists");
   assertEqualVectors(
       makeNullConstant(TypeKind::BOOLEAN, 1),
       evaluate(fmt::format("try({})", nullFlag), input));

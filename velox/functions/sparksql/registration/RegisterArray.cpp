@@ -73,8 +73,8 @@ void registerSparkArrayFunctions(const std::string& prefix) {
       udf_array_intersect, prefix + "array_intersect");
   VELOX_REGISTER_VECTOR_FUNCTION(udf_array_position, prefix + "array_position");
   VELOX_REGISTER_VECTOR_FUNCTION(udf_zip, prefix + "arrays_zip");
-  // Spark exists is any_match plus an optional constant third argument for
-  // Spark's legacy two-valued logic (followThreeValuedLogic = false).
+  // The optional constant third argument is Spark's followThreeValuedLogic
+  // flag. See makeExists.
   exec::registerStatefulVectorFunction(
       prefix + "exists",
       sparksql::existsSignatures(),

@@ -52,15 +52,18 @@ std::shared_ptr<exec::VectorFunction> makeExists(
     // unused conditional branches behave as for other errors.
     try {
       VELOX_USER_CHECK(
-          !flag->isNullAt(0), "{}: the third argument must not be NULL", name);
+          !flag->isNullAt(0),
+          "followThreeValuedLogic must not be NULL for {}",
+          name);
     } catch (...) {
       return std::make_shared<exec::AlwaysFailingVectorFunction>(
           std::current_exception());
     }
     threeValuedLogic = flag->as<ConstantVector<bool>>()->valueAt(0);
   }
-  // Same semantics as Presto any_match, apart from the optional two-valued
-  // logic.
+  // True if a predicate result is true. Otherwise, an element error is raised,
+  // or NULL if a predicate result is NULL and threeValuedLogic is true, or
+  // else false.
   return std::make_shared<ArrayMatchFunction<
       /*initialValue=*/false,
       /*earlyReturn=*/true>>(threeValuedLogic);
