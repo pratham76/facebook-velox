@@ -199,7 +199,7 @@ class MatchFunction : public exec::VectorFunction {
     //
     // loop:
     //   if match == earlyReturn:
-    //    result = false;
+    //    result = !initialValue;
     //    break;
     //
     // if (result != initialValue) -> result
